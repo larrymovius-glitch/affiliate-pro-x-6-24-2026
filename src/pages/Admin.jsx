@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import AvatarUploader from "@/components/admin/AvatarUploader";
 import PostbackSetup from "@/components/admin/PostbackSetup";
 import MobileSelect from "@/components/ui/MobileSelect";
+import { STRIPE_PAUSED } from "../../api/_lib/stripePause.js";
 
 const VETERAN_STATUS_OPTIONS = [
   { value: "regular", label: "Regular User" },
@@ -609,7 +610,7 @@ export default function Admin() {
             <div className="space-y-2">
               {filteredPayouts.map((p) => {
                 const recipient = usersById[p.user_id] || usersById[p.created_by_id];
-                const canPay = p.status === "approved" && recipient?.stripeAccountId;
+                const canPay = !STRIPE_PAUSED && p.status === "approved" && recipient?.stripeAccountId;
                 return (
                   <Card key={p.id} className="border-border bg-card hover:bg-muted transition-colors">
                     <CardContent className="p-4 flex items-center justify-between gap-3 flex-wrap">
@@ -659,7 +660,7 @@ export default function Admin() {
                             className="h-8"
                             style={{ background: "linear-gradient(90deg, #7c3aed, #f59e0b)" }}
                             disabled={!canPay}
-                            title={canPay ? "" : "Recipient hasn't connected a Stripe payout account"}
+                            title={canPay ? "" : STRIPE_PAUSED ? "Stripe payouts are paused" : "Recipient hasn't connected a Stripe payout account"}
                             onClick={() => { setPayError(null); setConfirmPay(p); }}>
                             <Send className="w-4 h-4 mr-1" /> Pay Now
                           </Button>

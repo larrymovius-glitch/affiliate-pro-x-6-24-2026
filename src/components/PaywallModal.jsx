@@ -3,7 +3,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { Lock, PartyPopper, Loader2 } from "lucide-react";
 import { plans } from "@/lib/pricingPlans";
-import { useStripeCheckout, isPendingFor } from "@/lib/useStripeCheckout";
+import { useStripeCheckout, usePaypalCheckout, isPendingFor } from "@/lib/useStripeCheckout";
+import { STRIPE_PAUSED } from "../../api/_lib/stripePause.js";
 
 // Two ways this opens:
 // - variant="success": right when a free user's FIRST ad goes live (see
@@ -14,7 +15,9 @@ import { useStripeCheckout, isPendingFor } from "@/lib/useStripeCheckout";
 //   see docs/free-tier-first-ad-limit.sql. Their existing live ad and its
 //   analytics stay fully visible either way.
 export default function PaywallModal({ open, onOpenChange, variant = "limit" }) {
-  const checkout = useStripeCheckout();
+  const stripeCheckout = useStripeCheckout();
+  const paypalCheckout = usePaypalCheckout();
+  const checkout = STRIPE_PAUSED ? paypalCheckout : stripeCheckout;
   const isSuccess = variant === "success";
 
   return (

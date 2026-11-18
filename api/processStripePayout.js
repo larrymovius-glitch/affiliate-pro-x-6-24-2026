@@ -1,11 +1,13 @@
 import Stripe from "stripe";
 import { db } from "./_lib/db.js";
 import { getAuthedUser } from "./_lib/supabase.js";
+import { STRIPE_PAUSED } from "./_lib/stripePause.js";
 
 function moneyToCents(v) { return Math.round((Number(v) || 0) * 100); }
 function centsToMoney(c) { return Number(((Number(c) || 0) / 100).toFixed(2)); }
 
 export default async function handler(req, res) {
+  if (STRIPE_PAUSED) return res.status(503).json({ error: "Stripe payouts are paused" });
   try {
     const { user } = await getAuthedUser(req);
     if (!user || user.role !== "admin") return res.status(403).json({ error: "Admin access required" });

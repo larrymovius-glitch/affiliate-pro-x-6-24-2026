@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { STRIPE_PAUSED } from "./_lib/stripePause.js";
 import { db } from "./_lib/db.js";
 import { subscriptionTablePlanType } from "./_lib/testSubscription.js";
 
@@ -167,6 +168,9 @@ export async function syncSubscription(D, stripe, eventSubscription) {
 }
 
 export default async function handler(req, res) {
+  // Refused rather than acknowledged, so nothing Stripe sends while paused
+  // is silently marked as handled.
+  if (STRIPE_PAUSED) return res.status(503).json({ error: "Stripe is paused" });
   try {
     const stripeKey = process.env.STRIPE_SECRET_KEY;
     const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;

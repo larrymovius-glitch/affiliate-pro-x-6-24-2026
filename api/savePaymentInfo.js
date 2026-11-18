@@ -1,7 +1,9 @@
 import { db } from "./_lib/db.js";
 import { getAuthedUser } from "./_lib/supabase.js";
+import { STRIPE_PAUSED } from "./_lib/stripePause.js";
 
 export default async function handler(req, res) {
+  if (STRIPE_PAUSED) return res.status(503).json({ error: "Stripe payouts are paused" });
   try {
     const { user } = await getAuthedUser(req);
     if (!user) return res.status(401).json({ error: "Unauthorized" });
