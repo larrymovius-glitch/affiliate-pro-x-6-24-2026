@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { plans } from "@/lib/pricingPlans";
 import { useStripeCheckout, usePaypalCheckout, isPendingFor } from "@/lib/useStripeCheckout";
 import { useAuth } from "@/lib/AuthContext";
+import { STRIPE_PAUSED, STRIPE_PAUSED_MESSAGE } from "../../api/_lib/stripePause.js";
 
 const veteranPlan = {
   name: "Veteran Access",
@@ -157,7 +158,7 @@ export default function Pricing() {
                     </li>
                   ))}
                 </ul>
-                <div className="grid grid-cols-2 gap-2">
+                <div className={`grid gap-2 ${STRIPE_PAUSED ? "grid-cols-1" : "grid-cols-2"}`}>
                   <Button
                     className="w-full"
                     onClick={() => paypalCheckoutMutation.mutate({ planType: plan.id })}
@@ -165,13 +166,15 @@ export default function Pricing() {
                   >
                     {isPendingFor(paypalCheckoutMutation, plan.id) ? "Processing..." : "Pay with PayPal"}
                   </Button>
-                  <Button
-                    className="w-full"
-                    onClick={() => checkoutMutation.mutate({ planType: plan.id })}
-                    disabled={anyCheckoutPending || veteranRequestStatus === "verified"}
-                  >
-                    {isPendingFor(checkoutMutation, plan.id) ? "Processing..." : "Pay with Stripe"}
-                  </Button>
+                  {!STRIPE_PAUSED && (
+                    <Button
+                      className="w-full"
+                      onClick={() => checkoutMutation.mutate({ planType: plan.id })}
+                      disabled={anyCheckoutPending || veteranRequestStatus === "verified"}
+                    >
+                      {isPendingFor(checkoutMutation, plan.id) ? "Processing..." : "Pay with Stripe"}
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -199,7 +202,7 @@ export default function Pricing() {
               <p className="text-sm text-muted-foreground">
                 This runs the exact Monthly/Yearly subscription flow — checkout, approval, activation, Payment row, and tier grant — for $1/month, so subscriptions can be verified without spending $29 or $290. It grants the same pro access a paid plan does. Cancel the subscription in Stripe / PayPal after testing, then reset the tier from Admin to test the upgrade again. PayPal needs a $1/month Billing Plan first — see docs/test-subscription.md.
               </p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className={`grid gap-2 ${STRIPE_PAUSED ? "grid-cols-1" : "grid-cols-2"}`}>
                 <Button
                   className="w-full"
                   onClick={() => paypalCheckoutMutation.mutate({ planType: "test_subscription" })}
@@ -207,13 +210,15 @@ export default function Pricing() {
                 >
                   {isPendingFor(paypalCheckoutMutation, "test_subscription") ? "Processing..." : "Test $1/mo with PayPal"}
                 </Button>
-                <Button
-                  className="w-full"
-                  onClick={() => checkoutMutation.mutate({ planType: "test_subscription" })}
-                  disabled={anyCheckoutPending}
-                >
-                  {isPendingFor(checkoutMutation, "test_subscription") ? "Processing..." : "Test $1/mo with Stripe"}
-                </Button>
+                {!STRIPE_PAUSED && (
+                  <Button
+                    className="w-full"
+                    onClick={() => checkoutMutation.mutate({ planType: "test_subscription" })}
+                    disabled={anyCheckoutPending}
+                  >
+                    {isPendingFor(checkoutMutation, "test_subscription") ? "Processing..." : "Test $1/mo with Stripe"}
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -221,7 +226,9 @@ export default function Pricing() {
 
         {/* Trust Badges */}
         <div className="text-center pt-8 border-t">
-          <p className="text-sm text-muted-foreground mb-4">Secure payments powered by Stripe & PayPal</p>
+          <p className="text-sm text-muted-foreground mb-4">
+            {STRIPE_PAUSED ? `Secure payments powered by PayPal. ${STRIPE_PAUSED_MESSAGE}` : "Secure payments powered by Stripe & PayPal"}
+          </p>
           <div className="flex justify-center gap-6 opacity-60">
             <Shield className="w-8 h-8" />
             <Star className="w-8 h-8" />

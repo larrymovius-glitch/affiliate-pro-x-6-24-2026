@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import createStripeCheckout from "../api/createStripeCheckout.js";
 import createPaypalOrder from "../api/createPaypalOrder.js";
+import { STRIPE_PAUSED } from "../api/_lib/stripePause.js";
 
 // A checkout must belong to a logged-in user. Both webhooks grant the paid
 // tier from the user id stored on the checkout (Stripe metadata.user_id,
@@ -43,8 +44,10 @@ async function callLoggedOut(handler, body) {
   }
 }
 
+// While Stripe is paused its checkout refuses every request before the
+// login check -- tests/stripe-pause.test.mjs pins that instead.
 for (const [name, handler] of [
-  ["createStripeCheckout", createStripeCheckout],
+  ...(STRIPE_PAUSED ? [] : [["createStripeCheckout", createStripeCheckout]]),
   ["createPaypalOrder", createPaypalOrder],
 ]) {
   for (const planType of ["monthly", "yearly", "lifetime"]) {

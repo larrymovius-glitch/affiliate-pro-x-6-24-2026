@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { STRIPE_PAUSED } from "./_lib/stripePause.js";
 import { db } from "./_lib/db.js";
 import { verifyPaypalWebhookSignature, cancelPaypalSubscription } from "./_lib/paypal.js";
 import { activatePaypalSubscription, recordPaypalSubscriptionCharge } from "./_lib/paypalSubscriptions.js";
@@ -80,7 +81,7 @@ export default async function handler(req, res) {
           // real even for a PayPal-only payer who separately still has an old
           // Stripe one. It never touches PayPal subscriptions itself, so this
           // subscription is canceled explicitly right after, same intent.
-          const stripe = stripeKey ? new Stripe(stripeKey, { apiVersion: "2023-10-16" }) : null;
+          const stripe = stripeKey && !STRIPE_PAUSED ? new Stripe(stripeKey, { apiVersion: "2023-10-16" }) : null;
           await grantLifetimeIfEarned(D, stripe, userId);
           try {
             const lifetimeRows = await D.Payment.filter({ user_id: userId, plan_type: "lifetime", status: "completed" });

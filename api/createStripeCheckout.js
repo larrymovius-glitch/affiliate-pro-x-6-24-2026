@@ -1,6 +1,7 @@
 import Stripe from "stripe";
 import { getAuthedUser } from "./_lib/supabase.js";
 import { TEST_SUBSCRIPTION_PLAN, canUseTestSubscription } from "./_lib/testSubscription.js";
+import { STRIPE_PAUSED, STRIPE_PAUSED_MESSAGE } from "./_lib/stripePause.js";
 
 export { TEST_SUBSCRIPTION_PLAN, canUseTestSubscription };
 
@@ -50,6 +51,7 @@ export async function resolvePlanPrice(stripe, planType) {
 }
 
 export default async function handler(req, res) {
+  if (STRIPE_PAUSED) return res.status(503).json({ error: STRIPE_PAUSED_MESSAGE });
   try {
     const stripeKey = process.env.STRIPE_SECRET_KEY;
     if (!stripeKey) {

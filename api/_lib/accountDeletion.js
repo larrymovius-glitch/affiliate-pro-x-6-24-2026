@@ -13,12 +13,13 @@
 // stamped on it first so it still says who paid.
 
 import Stripe from "stripe";
+import { STRIPE_PAUSED } from "./stripePause.js";
 
 /** Cancels any active Stripe subscriptions, so a deleted account stops being billed. */
 export async function cancelStripeSubscriptions(email) {
   try {
     const stripeKey = process.env.STRIPE_SECRET_KEY;
-    if (!stripeKey || !email) return;
+    if (STRIPE_PAUSED || !stripeKey || !email) return;
     const stripe = new Stripe(stripeKey, { apiVersion: "2023-10-16" });
     const customers = await stripe.customers.list({ email, limit: 10 });
     for (const customer of customers.data) {
