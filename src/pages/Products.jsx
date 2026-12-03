@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import BulkImporter from "@/components/products/BulkImporter";
+import SafePostStatus from "@/components/safepost/SafePostStatus";
 import { PRODUCT_CATEGORIES } from "@/lib/productCategories";
 import { networkForDestination } from "../../api/_lib/tracking.js";
 import { productsToCsv } from "@/lib/productCsv";
@@ -408,6 +409,7 @@ export default function Products() {
                     )}
                   </div>
                   {product.description && <p className="text-xs text-muted-foreground mt-2 line-clamp-2">{product.description}</p>}
+                  <SafePostStatus product={product} />
                   <div className="flex items-center gap-1 mt-3 pt-3 border-t">
                     {!product.image_url && renderStar(product, "h-8 w-8")}
                     {product.url && (

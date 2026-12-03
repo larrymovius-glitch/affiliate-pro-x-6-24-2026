@@ -39,7 +39,9 @@ test("speaking about a group, not to the reader, is allowed", () => {
     "Here's a handy lamp you can use every day. Take a look and decide for yourself.",
   ]) {
     assert.equal(PERSONAL_ATTRIBUTE.test(ok), false, ok);
-    assert.equal(bodyProblem(ok, product), null, ok);
+    // Not refused for personal traits. (The facts-only check may still want
+    // these descriptions to come from the vendor's approved wording.)
+    assert.doesNotMatch(bodyProblem(ok, product) || "", /personal traits/, ok);
   }
 });
 

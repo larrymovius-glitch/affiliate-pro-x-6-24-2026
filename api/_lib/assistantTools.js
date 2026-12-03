@@ -504,6 +504,19 @@ export async function availableBalance(D, userId) {
 }
 
 /**
+ * Whether the user's plan includes making video ads. Every render costs real
+ * money (an OpenAI voice and a JSON2Video render), so it is part of the paid
+ * plans: Pro (PAID_TIER in stripeWebhook.js, which PayPal also grants),
+ * Veteran Free, and admins. Free accounts get the Ad Builder's text plan.
+ * planIncludesVideo in src/lib/adBuilder.js mirrors this for the buttons; this
+ * is the one that refuses.
+ */
+export function canMakeVideoAds(user) {
+  if (!user) return false;
+  return user.role === "admin" || user.subscription_tier === "pro" || user.subscription_tier === "veteran_free";
+}
+
+/**
  * Run one tool call on behalf of `user`.
  *
  * Returns a plain object that gets JSON-stringified into a tool_result. Errors
@@ -1066,6 +1079,12 @@ export async function executeTool(name, input = {}, ctx = {}) {
       }
 
       case "create_video_ad": {
+        if (!canMakeVideoAds(user)) {
+          return {
+            error: "Video ads are part of the paid APX plans. Tell the user plainly, once: on the free plan the Ad Builder (/ad-studio) writes the script, voice lines and presenter prompt for them to use in their own AI and video tool; the Pricing page has the plans that make the video. Don't offer a workaround.",
+            upgrade: true,
+          };
+        }
         const owned = await D.Product.filter({ created_by_id: user.id, id: String(input.product_id || "") });
         const product = owned[0];
         if (!product) return { error: "No product of yours with that id. Call list_my_products first." };

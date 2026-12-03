@@ -78,6 +78,24 @@ line; a supplied script with any sentence not in the copy is refused
 (`checkSuppliedScript`); missing copy, source or opening line escalates to the
 owner (`composeAdScript`). Tests: `tests/ad-scripts.test.mjs`.
 
+Example: Facebook post captions, the facts-only check (`factsCheck` in
+`api/_lib/facebookPosts.js`, run by `bodyProblem` both when the daily job
+drafts a post and when the owner edits one before approving it, for members
+whose `profiles.safepost_facts_only` is true; off otherwise, see `factsOnlyFor`). A sentence
+that says anything about the product beyond naming it and inviting a look must
+match the vendor's approved wording (or, for eBay items, the listing) word for
+word; otherwise it is refused and plain wording is used. Wording saved with no
+record of its source escalates to the owner. With the check on, the model is
+never given the sales-page description to write from, and only whole approved
+sentences count (part of one can drop a "not"). Tests: `tests/facts-only-check.test.mjs`.
+
+Example: SafePost's three answers (`safePostVerdict` in `api/_lib/safePost.js`,
+shown on every product card). Safe, Not allowed, or Ask the vendor: unchecked
+vendor rules, wording with no recorded source, or a brand that needs written
+permission all come back as Ask the vendor, with a question drafted by
+`draftVendorQuestion` for the owner to send from their own email. The app never
+sends it. Tests: `tests/safepost-ask-vendor.test.mjs`.
+
 ## 5. Least privilege for credentials
 
 Each automated component gets the narrowest credential that lets it do its job

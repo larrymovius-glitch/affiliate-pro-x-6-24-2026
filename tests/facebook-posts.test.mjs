@@ -93,7 +93,10 @@ test("model text with claims, money, links or hashtags is refused", () => {
   assert.equal(bodyProblem("Take a look at www.example.com", p), "has a link or hashtag");
   assert.equal(bodyProblem("Worth a look #health", p), "has a link or hashtag");
   assert.equal(bodyProblem("", p), "empty");
-  assert.equal(bodyProblem("I came across Advanced Amino Formula, an amino acid supplement. Take a look and decide for yourself.", p), null);
+  assert.equal(bodyProblem("I came across Advanced Amino Formula. Take a look and decide for yourself.", p), null);
+  // Facts-only (SafePost): describing it needs the vendor's approved wording.
+  assert.match(bodyProblem("I came across Advanced Amino Formula, an amino acid supplement.", p, { factsOnly: true }), /approved wording/);
+  assert.equal(bodyProblem("I came across Advanced Amino Formula, an amino acid supplement.", p), null);
 });
 
 test("the fallback text passes its own checks", () => {

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Link2, Package, Megaphone,
-  BarChart3, Wallet, X, Zap, Crown, Shield, FileText, Instagram, Target, Radar, Globe2, ClipboardList, ChevronDown, ShieldCheck
+  BarChart3, Wallet, X, Zap, Crown, Shield, FileText, Instagram, Target, Radar, Globe2, ClipboardList, ChevronDown, ShieldCheck, Clapperboard
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/AuthContext";
@@ -16,6 +16,7 @@ export const navItems = [
   { label: "Analytics", icon: BarChart3, path: "/analytics" },
   { label: "Payouts", icon: Wallet, path: "/payouts" },
   { label: "AutoPilot Studio", icon: Zap, path: "/autopilot" },
+  { label: "Ad Builder", icon: Clapperboard, path: "/ad-studio" },
   { label: "Ad Tracker", icon: Radar, path: "/ad-tracker" },
   { label: "Social Connect", icon: Instagram, path: "/social" },
   { label: "Networks", icon: Globe2, path: "/networks" },

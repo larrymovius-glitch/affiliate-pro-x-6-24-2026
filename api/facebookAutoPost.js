@@ -4,6 +4,7 @@ import {
   bodyProblem,
   fallbackBody,
   bodyPrompt,
+  factsOnlyFor,
   pickPostOptions,
   REPOST_AFTER_DAYS,
 } from "./_lib/facebookPosts.js";
@@ -32,11 +33,11 @@ import { adminClient, getAuthedUser, isCronRequest } from "./_lib/supabase.js";
 // at the public app.
 const APP_ORIGIN = process.env.APP_ORIGIN || "https://apx.amhere4utoday.com";
 
-async function writeBody(product) {
+async function writeBody(product, { factsOnly = false } = {}) {
   try {
-    const { text } = await invokeLLM({ prompt: bodyPrompt(product) });
+    const { text } = await invokeLLM({ prompt: bodyPrompt(product, { factsOnly }) });
     const body = String(text || "").trim().replace(/^["“]|["”]$/g, "");
-    const problem = bodyProblem(body, product);
+    const problem = bodyProblem(body, product, { factsOnly });
     if (!problem) return body;
     console.log("facebookAutoPost: model text refused:", problem);
   } catch (error) {
@@ -60,18 +61,20 @@ async function notify(admin, userId, title, body, linkTo = "/social") {
 
 async function loadInputs(admin, userId) {
   const since = new Date(Date.now() - REPOST_AFTER_DAYS * 86400000).toISOString();
-  const [{ data: products }, { data: links }, { data: recentPosts }, { data: videos }] = await Promise.all([
+  const [{ data: products }, { data: links }, { data: recentPosts }, { data: videos }, { data: profile }] = await Promise.all([
     admin.from("products").select("*").eq("created_by_id", userId).eq("is_active", true),
     admin.from("affiliate_links").select("id, product_id, short_code, destination_url, clicks, is_active").eq("created_by_id", userId).eq("is_active", true),
     admin.from("generated_posts").select("product_id, published_at").eq("created_by_id", userId).eq("platform", "facebook").gte("published_at", since),
     admin.from("ad_assets").select("product_id, file_url, file_type, is_official, created_at").eq("created_by_id", userId).eq("file_type", "video").not("product_id", "is", null),
+    // select("*") so a profile without the SafePost column still loads (switch reads as off).
+    admin.from("profiles").select("*").eq("id", userId).maybeSingle(),
   ]);
-  return { products: products || [], links: links || [], recentPosts: recentPosts || [], videos: videos || [] };
+  return { products: products || [], links: links || [], recentPosts: recentPosts || [], videos: videos || [], factsOnly: factsOnlyFor(profile) };
 }
 
 /** Writes the finished post for one picked option. */
-async function buildPost(option) {
-  const body = await writeBody(option.product);
+async function buildPost(option, { factsOnly = false } = {}) {
+  const body = await writeBody(option.product, { factsOnly });
   const message = assemblePost({ product: option.product, link: option.link, body, origin: APP_ORIGIN });
   const imageUrl = option.withImage ? option.product.image_url : null;
   // A saved video can point at a link that has since expired; post the
@@ -97,11 +100,12 @@ async function recordPublished(admin, userId, option, message, now) {
 /** "auto" mode: publish one post now, as the app always has. */
 async function autoPostFor(admin, connection, { dryRun }) {
   const userId = connection.user_id;
-  const { options, held } = pickPostOptions({ ...(await loadInputs(admin, userId)), count: 1 });
+  const inputs = await loadInputs(admin, userId);
+  const { options, held } = pickPostOptions({ ...inputs, count: 1 });
   const next = options[0];
   if (!next) return { posted: false, reason: "Nothing ready to post today.", held: held.length };
 
-  const post = await buildPost(next);
+  const post = await buildPost(next, { factsOnly: inputs.factsOnly });
   if (dryRun) return { posted: false, dryRun: true, product: next.product.name, ...post, held: held.length };
 
   const outcome = await publishToPage(connection, post);
@@ -160,13 +164,14 @@ async function draftFor(admin, connection, { dryRun, fresh, method }) {
   }
 
   const exclude = (waiting || []).map((w) => w.product_id).filter(Boolean);
-  const { options, held } = pickPostOptions({ ...(await loadInputs(admin, userId)), count: OPTIONS_PER_DAY, exclude });
+  const inputs = await loadInputs(admin, userId);
+  const { options, held } = pickPostOptions({ ...inputs, count: OPTIONS_PER_DAY, exclude });
   if (!options.length) {
     return { drafted: 0, reason: fresh ? "No other products are ready to offer right now." : "Nothing ready to post today.", held: held.length };
   }
 
   const posts = [];
-  for (const option of options) posts.push({ option, ...(await buildPost(option)) });
+  for (const option of options) posts.push({ option, ...(await buildPost(option, { factsOnly: inputs.factsOnly })) });
   if (dryRun) {
     return { drafted: 0, dryRun: true, options: posts.map((p) => ({ product: p.option.product.name, message: p.message, imageUrl: p.imageUrl, videoUrl: p.videoUrl })), held: held.length };
   }

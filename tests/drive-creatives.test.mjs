@@ -10,7 +10,7 @@ import { executeTool } from "../api/_lib/assistantTools.js";
 
 const FOLDER = "https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOp?usp=sharing";
 const SOURCE = "https://vendor.test/affiliates";
-const USER = { id: "user-1" };
+const USER = { id: "user-1", subscription_tier: "pro" };
 const PRODUCT = { id: "prod-1", name: "HepatoBurn", url: "https://hepatoburn.test", image_url: "https://hepatoburn.test/og.png", image_source: "sales_page" };
 
 function fakeD({ assets = [] } = {}) {

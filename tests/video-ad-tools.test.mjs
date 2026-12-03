@@ -48,7 +48,7 @@ const APPROVED = {
 };
 
 const ctxFor = (D, overrides = {}) => ({
-  user: { id: "me", ad_opening_line: OPENING },
+  user: { id: "me", subscription_tier: "pro", ad_opening_line: OPENING },
   D,
   storageClient: fakeStorage(),
   videoAds: notConfigured,
@@ -115,7 +115,7 @@ test("a vendor product with no approved copy, or no opening line, comes back to 
   assert.match(noCopy.error, /approved ad copy/);
 
   const D = fakeDb({ products: [{ id: "p1", created_by_id: "me", name: "Mine", image_url: "https://x.com/i.png", creative_rule: "any", ...APPROVED }] });
-  const noLine = await executeTool("create_video_ad", { product_id: "p1" }, ctxFor(D, { videoAds: configured, user: { id: "me" } }));
+  const noLine = await executeTool("create_video_ad", { product_id: "p1" }, ctxFor(D, { videoAds: configured, user: { id: "me", subscription_tier: "pro" } }));
   assert.equal(noLine.needs_owner, true);
   assert.match(noLine.error, /opening line/);
 });

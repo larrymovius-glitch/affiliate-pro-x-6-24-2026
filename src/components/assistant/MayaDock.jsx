@@ -34,6 +34,7 @@ const PAGE_NAMES = {
   "/analytics": "Analytics",
   "/payouts": "Payouts",
   "/autopilot": "AutoPilot Studio",
+  "/ad-studio": "Ad Builder",
   "/ad-tracker": "Ad Tracker",
   "/social": "Social Connect",
   "/networks": "Networks",

@@ -57,6 +57,11 @@ export default function Login() {
           <Link to="/register" className="text-blue-400 font-semibold hover:underline">
             Create your free account
           </Link>
+          <span className="block mt-2">
+            <Link to="/safepost" className="text-blue-400 hover:underline">
+              How SafePost keeps your posts safe
+            </Link>
+          </span>
         </>
       }
     >

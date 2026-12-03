@@ -15,7 +15,7 @@ Get yours here: [YOUR LINK]
 Only $49 a bottle today!
 Tap the link to see it for yourself.`;
 const product = (extra = {}) => ({ id: "p1", name: "Mine", approved_copy: COPY, approved_copy_source: SOURCE, ...extra });
-const user = { id: "me", ad_opening_line: "Here's one I actually use." };
+const user = { id: "me", subscription_tier: "pro", ad_opening_line: "Here's one I actually use." };
 
 test("copy is split at sentence ends and line breaks", () => {
   assert.deepEqual(splitSentences("One two three. Four five six! Seven\nEight nine ten?"), ["One two three.", "Four five six!", "Seven", "Eight nine ten?"]);
@@ -52,7 +52,7 @@ test("a failed or nonsense pick falls back to the copy's own order, never to new
 test("missing copy, its source, the opening line, or anything usable: escalate, never guess", async () => {
   assert.equal((await composeAdScript({ product: product({ approved_copy: "" }), user })).outcome, "escalate");
   assert.equal((await composeAdScript({ product: product({ approved_copy_source: "" }), user })).outcome, "escalate");
-  assert.equal((await composeAdScript({ product: product(), user: { id: "me" } })).outcome, "escalate");
+  assert.equal((await composeAdScript({ product: product(), user: { id: "me", subscription_tier: "pro" } })).outcome, "escalate");
   const claimsOnly = await composeAdScript({ product: product({ approved_copy: "Clinically proven to melt belly fat. Doctors are stunned by the results." }), user, supplement: true });
   assert.equal(claimsOnly.outcome, "escalate");
   assert.equal(claimsOnly.excluded.length, 2);
@@ -146,7 +146,7 @@ test("a product's own line beats the rotation, and the rotation beats the old si
 });
 
 test("a supplied script may open with any of the owner's lines", () => {
-  const u = { id: "me", ad_opening_lines: ["Okay, I need to show you this.", "Found this and had to share it."] };
+  const u = { id: "me", subscription_tier: "pro", ad_opening_lines: ["Okay, I need to show you this.", "Found this and had to share it."] };
   const out = checkSuppliedScript("Found this and had to share it. Tap the link to see it for yourself.", { product: product(), user: u });
   assert.equal(out.outcome, "ok");
   assert.equal(out.opening_line, "Found this and had to share it.");
@@ -176,7 +176,7 @@ function linkDb(products, user) {
 
 test("set_opening_line adds to and removes from the rotation", async () => {
   const D = linkDb([], {});
-  const u = { id: "me", ad_opening_line: "Okay, I need to show you this." };
+  const u = { id: "me", subscription_tier: "pro", ad_opening_line: "Okay, I need to show you this." };
   const added = await executeTool("set_opening_line", { text: "Found this and had to share it.", mode: "add" }, { user: u, D });
   assert.deepEqual(added.opening_lines, ["Okay, I need to show you this.", "Found this and had to share it."]);
   assert.deepEqual(D.updates[0].ad_opening_lines, added.opening_lines);
@@ -186,7 +186,7 @@ test("set_opening_line adds to and removes from the rotation", async () => {
 });
 
 test("each ad takes the next line in turn and gets its own link carrying that line", async () => {
-  const u = { id: "me", ad_opening_lines: ["Okay, I need to show you this.", "Found this and had to share it."] };
+  const u = { id: "me", subscription_tier: "pro", ad_opening_lines: ["Okay, I need to show you this.", "Found this and had to share it."] };
   const D = linkDb([{ id: "p1", created_by_id: "me", name: "Mine", url: "https://vendor.test/", image_url: "https://x.test/i.png", creative_rule: "any", approved_copy: COPY, approved_copy_source: SOURCE }], u);
   const videoAds = {
     videoAdsConfigured: () => true,

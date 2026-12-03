@@ -9,7 +9,8 @@
 //     yet, or the category is one where a wrong guess can cost the account.
 // Held products are counted and shown on the Social page, never guessed at.
 
-import { SUPPLEMENT_CLAIM } from "./adScripts.js";
+import { normalizeSentence, splitSentences, SUPPLEMENT_CLAIM, usableSentences } from "./adScripts.js";
+import { isEbayProduct } from "./autoProductImages.js";
 import { FDA_DISCLAIMER, productFlags, vendorCreativeCheck } from "./platformRules.js";
 import { shareUrlFor } from "./tracking.js";
 
@@ -145,11 +146,110 @@ export function videoFor(product, videos = []) {
   return usable[0] || null;
 }
 
+// Words that only name, point at or invite -- they tell the reader nothing
+// about the product. A sentence made only of these (plus the product's own
+// name) is not a claim. Any other word makes the sentence count as stating a
+// fact, which must then come word for word from an approved source. Errs
+// toward counting: a sentence wrongly counted is replaced by plain wording; a
+// fact wrongly let through is a claim nobody approved.
+const NEUTRAL_WORDS = new Set(
+  (
+    "a an the this that these those it its it's i i'm i've i'd me my we we're our you you'd your yourself " +
+    "here here's there there's just came come across found find spotted ran into saw seen noticed " +
+    "sharing share shared wanted want to thought think might may could would if sounds sound like " +
+    "something someone for of on in at with about and or but so take took have look looking peek " +
+    "check out see whether fits fit suits suit right decide yourselves worth curious more learn " +
+    "details read up tap link below above bio page one option pick product item thing quick " +
+    "who knows maybe please feel free give glance"
+  ).split(/\s+/)
+);
+
+/** Whether a sentence, once the product's own name is taken out, says anything about the product. */
+export function statesFact(sentence, product) {
+  return stripName(sentence, product)
+    .toLowerCase()
+    .replace(/[‘’]/g, "'")
+    .split(/[^a-z0-9'#%$]+/)
+    .map((w) => w.replace(/^'+|'+$/g, ""))
+    .filter(Boolean)
+    .some((w) => !NEUTRAL_WORDS.has(w));
+}
+
+function stripName(sentence, product) {
+  const name = String(product?.name || "").trim();
+  if (!name) return sentence;
+  return sentence.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), " ");
+}
+
+/**
+ * Where the facts in a post may come from: the vendor's approved wording, and
+ * for eBay items the listing itself (the seller's own facts, saved by
+ * syncEbayTrending). Nothing else -- not the model's memory, not a sales page.
+ */
+export function approvedFactSources(product) {
+  const sources = [];
+  const copy = String(product?.approved_copy || "").trim();
+  if (copy && String(product?.approved_copy_source || "").trim()) {
+    sources.push(...usableSentences(copy, { supplement: productFlags(product).supplement }).usable);
+  }
+  if (isEbayProduct(product || {}) && String(product?.description || "").trim()) {
+    sources.push(...splitSentences(product.description));
+  }
+  return sources;
+}
+
+/**
+ * The facts-only check, with all three outcomes (policies rule 1):
+ *   - pass: every sentence that states a fact is, word for word, one the vendor
+ *     (or the eBay listing) supplied; the rest only name the product and invite;
+ *   - refuse: a sentence states a fact that no approved source contains;
+ *   - escalate: the product has wording saved but no record of where it came
+ *     from, so nobody can say it is the vendor's -- the owner has to.
+ *
+ * @returns {{ status: "pass" } | { status: "refuse" | "escalate", reason: string, sentence?: string }}
+ */
+export function factsCheck(body, product) {
+  const sentences = splitSentences(body);
+  const factual = sentences.filter((s) => statesFact(s, product));
+  if (!factual.length) return { status: "pass" };
+
+  const hasCopy = Boolean(String(product?.approved_copy || "").trim());
+  const hasSource = Boolean(String(product?.approved_copy_source || "").trim());
+  if (hasCopy && !hasSource && !isEbayProduct(product || {})) {
+    return {
+      status: "escalate",
+      reason: "states product facts, but where this product's approved wording came from isn't recorded, so it can't be confirmed as the vendor's",
+      sentence: factual[0],
+    };
+  }
+
+  const allowed = approvedFactSources(product).map(normalizeSentence).filter(Boolean);
+  for (const sentence of factual) {
+    const key = normalizeSentence(sentence);
+    // Whole sentences only: part of an approved sentence can drop a "not" or
+    // an "if" and say the opposite of what the vendor approved.
+    if (!key || !allowed.includes(key)) {
+      return { status: "refuse", reason: "states a product fact that isn't in the vendor's approved wording", sentence };
+    }
+  }
+  return { status: "pass" };
+}
+
+/**
+ * Whether this member has SafePost's facts-only check switched on. Off unless
+ * the profile says so, so APX's own posting is unchanged; SafePost members get
+ * it on. Reads profiles.safepost_facts_only (absent column = off).
+ */
+export function factsOnlyFor(profile) {
+  return profile?.safepost_facts_only === true;
+}
+
 /**
  * Why a written post body can't be used, or null when it can. The model is
- * told the rules; this is what enforces them.
+ * told the rules; this is what enforces them. `factsOnly` adds SafePost's
+ * facts-only check.
  */
-export function bodyProblem(body, product) {
+export function bodyProblem(body, product, { factsOnly = false } = {}) {
   const text = String(body || "").trim();
   if (!text) return "empty";
   if (text.split(/\s+/).length > MAX_BODY_WORDS) return "too long";
@@ -157,6 +257,10 @@ export function bodyProblem(body, product) {
   if (INCOME_CLAIM.test(text)) return "mentions money or a guarantee";
   if (PERSONAL_ATTRIBUTE.test(text)) return "speaks to the reader's personal traits (Meta's personal-attributes rule)";
   if (productFlags(product).supplement && SUPPLEMENT_CLAIM.test(text)) return "makes a health or results claim";
+  if (factsOnly) {
+    const facts = factsCheck(text, product);
+    if (facts.status !== "pass") return facts.reason;
+  }
   return null;
 }
 
@@ -166,17 +270,33 @@ export function fallbackBody(product) {
 }
 
 /** The instruction given to the model for the post body. */
-export function bodyPrompt(product) {
-  const description = String(product.description || "").slice(0, 600);
+export function bodyPrompt(product, { factsOnly = false } = {}) {
+  if (!factsOnly) {
+    // APX's own posting, as it was before SafePost.
+    const description = String(product.description || "").slice(0, 600);
+    return [
+      "Write the middle of a short Facebook Page post sharing an affiliate product. Write 1 or 2 sentences, under 45 words, in a friendly first-person voice.",
+      "Say plainly what the product is and invite people to take a look and decide for themselves.",
+      "Strict rules: no health, disease, weight, body or results claims; no income or money claims; no prices; no words like guaranteed, proven, miracle or secret; no links, no hashtags, no emojis.",
+      "Return only the sentences, nothing else.",
+      "",
+      `Product: ${product.name}`,
+      product.category ? `Category: ${product.category}` : "",
+      description ? `Description: ${description}` : "",
+    ].filter(Boolean).join("\n");
+  }
+  const facts = approvedFactSources(product).slice(0, 12);
   return [
     "Write the middle of a short Facebook Page post sharing an affiliate product. Write 1 or 2 sentences, under 45 words, in a friendly first-person voice.",
-    "Say plainly what the product is and invite people to take a look and decide for themselves.",
+    "Name the product and invite people to take a look and decide for themselves.",
+    facts.length
+      ? "If you describe the product at all, copy ONE of the approved lines below word for word, exactly as written. Never reword them and never add any other fact, feature, ingredient, number or quality."
+      : "Do not describe the product: no features, ingredients, numbers, qualities or how it ships. Only name it and invite a look.",
     "Strict rules: no health, disease, weight, body or results claims; no income or money claims; no prices; no words like guaranteed, proven, miracle or secret; no links, no hashtags, no emojis.",
     "Return only the sentences, nothing else.",
     "",
     `Product: ${product.name}`,
-    product.category ? `Category: ${product.category}` : "",
-    description ? `Description: ${description}` : "",
+    ...(facts.length ? ["Approved lines:", ...facts.map((f) => `- ${f}`)] : []),
   ].filter(Boolean).join("\n");
 }
 

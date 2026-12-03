@@ -1,4 +1,4 @@
-import { assemblePost, bodyProblem, facebookEligibility } from "./_lib/facebookPosts.js";
+import { assemblePost, bodyProblem, facebookEligibility, factsOnlyFor } from "./_lib/facebookPosts.js";
 import { publishToPage } from "./_lib/facebookPublish.js";
 import { approvalProblem, audit, isApprovalMethod } from "./_lib/postApprovals.js";
 import { adminClient, getAuthedUser } from "./_lib/supabase.js";
@@ -45,7 +45,7 @@ export default async function handler(req, res) {
     const edited = typeof editedBody === "string" && editedBody.trim() && editedBody.trim() !== row.body;
     if (edited) {
       body = editedBody.trim();
-      const problem = bodyProblem(body, product);
+      const problem = bodyProblem(body, product, { factsOnly: factsOnlyFor(user) });
       if (problem) return res.status(422).json({ error: `Your change can't go out because it ${problem}. Try different wording.` });
       message = assemblePost({ product, link, body, origin: APP_ORIGIN });
     }

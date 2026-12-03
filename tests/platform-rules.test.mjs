@@ -97,7 +97,7 @@ test("Maya refuses a TikTok ad for a banned product without spending a render", 
   const spy = videoAdsSpy();
   let wrote = false;
   const out = await executeTool("create_video_ad", { product_id: "p1" }, {
-    user: { id: "me" },
+    user: { id: "me", subscription_tier: "pro" },
     D: fakeDb([product("HydroLean XT Gold")]),
     videoAds: spy.lib,
     invokeLLM: async () => { wrote = true; return { text: "x" }; },
@@ -111,7 +111,7 @@ test("Maya refuses a TikTok ad for a banned product without spending a render", 
 test("a supplement ad leaves the vendor copy's claims out, and gets the FDA line and the adults-only step", async () => {
   const spy = videoAdsSpy();
   const out = await executeTool("create_video_ad", { product_id: "p1" }, {
-    user: { id: "me", ad_opening_line: "Here's what I take." },
+    user: { id: "me", subscription_tier: "pro", ad_opening_line: "Here's what I take." },
     D: fakeDb([product("Advanced Amino Formula", {
       approved_copy: "Clinically proven to boost your energy. Take two capsules with water each morning. Tap the link to see it for yourself.",
       approved_copy_source: "https://vendor.test/affiliates",
@@ -131,7 +131,7 @@ test("a supplement ad leaves the vendor copy's claims out, and gets the FDA line
 test("an eBay ad has no FDA line and still gets the branded-content step", async () => {
   const spy = videoAdsSpy();
   const out = await executeTool("create_video_ad", { product_id: "p1" }, {
-    user: { id: "me" },
+    user: { id: "me", subscription_tier: "pro" },
     D: fakeDb([product("Quasi-Collagen Glow Up Facial Mask", { url: "https://www.ebay.com/itm/1", category: "ebay_trending" })]),
     videoAds: spy.lib,
     storageClient: {},
@@ -146,7 +146,7 @@ test("list_my_products tells Maya what TikTok allows for each product", async ()
   const D = {
     Product: { filter: async () => [product("Java Burn"), { ...product("ProDentim"), id: "p2" }] },
   };
-  const out = await executeTool("list_my_products", {}, { user: { id: "me" }, D });
+  const out = await executeTool("list_my_products", {}, { user: { id: "me", subscription_tier: "pro" }, D });
   assert.deepEqual(out.products.map((p) => p.tiktok), ["banned", "restricted"]);
 });
 
@@ -194,7 +194,7 @@ test("eBay listings are not held to vendor creative rules", () => {
 test("Maya refuses an ad that breaks the vendor's creative rules, without spending a render", async () => {
   const spy = videoAdsSpy();
   const out = await executeTool("create_video_ad", { product_id: "p1" }, {
-    user: { id: "me" },
+    user: { id: "me", subscription_tier: "pro" },
     D: fakeDb([product("Nervovive - 1 Bottle", { creative_rule: "own_or_official", image_source: "sales_page", creative_rule_note: "No AI deepfakes." })]),
     videoAds: spy.lib,
     invokeLLM: async () => ({ text: "x" }),

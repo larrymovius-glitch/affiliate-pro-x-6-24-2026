@@ -20,6 +20,7 @@ import AppLayout from '@/components/layout/AppLayout';
 
 // Pages
 import Splash from '@/pages/Splash.jsx';
+import SafePost from '@/pages/SafePost.jsx';
 import MakeMoney from '@/pages/MakeMoney';
 import Products from '@/pages/Products';
 import Links from '@/pages/Links';
@@ -36,6 +37,7 @@ import PrivacyPolicy from '@/pages/PrivacyPolicy';
 import TermsOfService from '@/pages/TermsOfService';
 import Admin from '@/pages/Admin';
 import Pricing from '@/pages/Pricing';
+import AdBuilder from '@/pages/AdBuilder';
 import PaymentSuccess from '@/pages/PaymentSuccess';
 import AdTracker from '@/pages/AdTracker';
 import PreviewDashboard from '@/components/preview/PreviewDashboard';
@@ -83,6 +85,8 @@ const AuthenticatedApp = () => {
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/terms-of-service" element={<TermsOfService />} />
       <Route path="/splash" element={<Splash />} />
+      <Route path="/safepost" element={<SafePost />} />
+      <Route path="/ad-builder" element={<AdBuilder />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
@@ -107,6 +111,7 @@ const AuthenticatedApp = () => {
           <Route path="/vendor-applications" element={<VendorApplications />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/pricing" element={<Pricing />} />
+          <Route path="/ad-studio" element={<AdBuilder inApp />} />
         </Route>
       </Route>
 
