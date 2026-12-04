@@ -39,6 +39,7 @@ import Admin from '@/pages/Admin';
 import Pricing from '@/pages/Pricing';
 import AdBuilder from '@/pages/AdBuilder';
 import MyBusiness from '@/pages/MyBusiness';
+import PublicPricing from '@/pages/PublicPricing';
 import PaymentSuccess from '@/pages/PaymentSuccess';
 import AdTracker from '@/pages/AdTracker';
 import PreviewDashboard from '@/components/preview/PreviewDashboard';
@@ -88,6 +89,7 @@ const AuthenticatedApp = () => {
       <Route path="/splash" element={<Splash />} />
       <Route path="/safepost" element={<SafePost />} />
       <Route path="/ad-builder" element={<AdBuilder />} />
+      <Route path="/plans" element={<PublicPricing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 

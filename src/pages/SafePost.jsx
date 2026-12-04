@@ -73,6 +73,9 @@ export default function SafePost() {
           <Link to="/login" className="rounded-full px-6 py-3 text-sm font-bold text-white ring-1 ring-white/30 bg-white/5 backdrop-blur hover:bg-white/10">
             Sign in
           </Link>
+          <Link to="/plans" className="rounded-full px-6 py-3 text-sm font-bold text-white ring-1 ring-white/30 bg-white/5 backdrop-blur hover:bg-white/10">
+            See prices
+          </Link>
         </div>
 
         <h2 className="mt-14 text-center text-2xl font-bold">Three parts. One safe workflow.</h2>

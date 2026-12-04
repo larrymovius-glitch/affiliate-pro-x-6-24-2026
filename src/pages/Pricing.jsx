@@ -10,12 +10,13 @@ import { toast } from "sonner";
 import { plans } from "@/lib/pricingPlans";
 import { useStripeCheckout, usePaypalCheckout, isPendingFor } from "@/lib/useStripeCheckout";
 import { useAuth } from "@/lib/AuthContext";
+import { Link } from "react-router-dom";
 import { STRIPE_PAUSED, STRIPE_PAUSED_MESSAGE } from "../../api/_lib/stripePause.js";
 
 const veteranPlan = {
   name: "Veteran Access",
   price: "FREE",
-  period: "forever",
+  period: " after approval",
   description: "For certified disabled & homeless veterans",
   features: [
     "All premium features included",
@@ -31,6 +32,9 @@ export default function Pricing() {
   const [verificationDocument, setVerificationDocument] = useState(null);
   const { user } = useAuth();
   const isAdmin = user?.role === "admin";
+  // /plans shows this page to visitors who aren't signed in: same prices, but
+  // the buttons lead to a free account first (checkout needs one).
+  const signedIn = Boolean(user);
 
   const veteranMutation = useMutation({
     mutationFn: async () => {
@@ -72,11 +76,11 @@ export default function Pricing() {
             Simple Pricing, Real Impact
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Every feature you need to succeed. Veterans always free.
+            Every feature you need to succeed. Veterans can apply for free access.
           </p>
           <Badge variant="outline" className="text-sm px-4 py-2 bg-primary/10 text-primary border-primary/20">
             <Heart className="w-4 h-4 mr-2" />
-            Disabled & Homeless Veterans: Free Forever
+            Disabled & homeless veterans can apply for free access
           </Badge>
         </div>
 
@@ -105,6 +109,12 @@ export default function Pricing() {
                 </li>
               ))}
             </ul>
+            {!signedIn ? (
+              <Button asChild className="w-full bg-emerald-600 hover:bg-emerald-700">
+                <Link to="/register">Create a free account to apply</Link>
+              </Button>
+            ) : (
+            <>
             <div className="space-y-2">
               <label htmlFor="veteran-verification-document" className="text-sm font-medium">Verification document</label>
               <input
@@ -130,6 +140,8 @@ export default function Pricing() {
                 ? "Submitting..."
                 : "Request Veteran Verification"}
             </Button>
+            </>
+            )}
           </CardContent>
         </Card>
 
@@ -158,6 +170,11 @@ export default function Pricing() {
                     </li>
                   ))}
                 </ul>
+                {!signedIn ? (
+                  <Button asChild className="w-full">
+                    <Link to="/register">Create a free account to buy</Link>
+                  </Button>
+                ) : (
                 <div className={`grid gap-2 ${STRIPE_PAUSED ? "grid-cols-1" : "grid-cols-2"}`}>
                   <Button
                     className="w-full"
@@ -176,6 +193,7 @@ export default function Pricing() {
                     </Button>
                   )}
                 </div>
+                )}
               </CardContent>
             </Card>
           ))}

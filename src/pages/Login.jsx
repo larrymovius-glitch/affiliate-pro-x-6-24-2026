@@ -61,6 +61,10 @@ export default function Login() {
             <Link to="/safepost" className="text-blue-400 hover:underline">
               How SafePost keeps your posts safe
             </Link>
+            {" · "}
+            <Link to="/plans" className="text-blue-400 hover:underline">
+              See prices
+            </Link>
           </span>
         </>
       }
