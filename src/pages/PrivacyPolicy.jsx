@@ -9,7 +9,7 @@ export default function PrivacyPolicy() {
       </Link>
 
       <h1 className="text-3xl font-bold font-heading mb-2">Privacy Policy</h1>
-      <p className="text-muted-foreground text-sm mb-8">Last updated: October 11, 2026</p>
+      <p className="text-muted-foreground text-sm mb-8">Last updated: December 4, 2026</p>
 
       <div className="space-y-8 text-sm leading-relaxed">
 
@@ -68,7 +68,7 @@ export default function PrivacyPolicy() {
           <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
             <li><strong className="text-foreground">Supabase:</strong> our database, authentication, and file storage provider. Receives your account credentials, profile information, and the app data you create — affiliate links, campaigns, click and conversion events, products, generated posts, payouts, and notifications.</li>
             <li><strong className="text-foreground">Vercel:</strong> hosts our website and backend functions. As our infrastructure provider, it processes the data involved in any request you make to the app.</li>
-            <li><strong className="text-foreground">Stripe:</strong> processes subscription payments and commission payouts. Receives your email, selected plan, and payment details. Your card number is entered directly into Stripe's secure checkout and never touches our servers.</li>
+            <li><strong className="text-foreground">PayPal:</strong> processes plan payments and subscriptions. Receives your selected plan, its price, and your Affiliate Pro X account ID so the payment can be matched to your account. You pay on PayPal's own pages, so your card and bank details never touch our servers. (Stripe was used before and is now switched off; no payments go through it.)</li>
             <li><strong className="text-foreground">Resend:</strong> sends transactional emails, such as account and payout notifications. Receives your email address and the content of the email sent to you.</li>
             <li><strong className="text-foreground">Anthropic:</strong> powers our AI features, including the Maya and Atlas assistants, AI-generated post content, and automated content moderation. Receives the text you send to these features, such as chat messages and product details used to generate posts.</li>
             <li><strong className="text-foreground">OpenAI:</strong> generates premium AI voice audio for the voice assistant, available on the premium voice tier. Receives the text being converted to speech. This feature is optional and falls back to a standard voice if not enabled.</li>
@@ -76,7 +76,7 @@ export default function PrivacyPolicy() {
             <li><strong className="text-foreground">Digistore24:</strong> we do not integrate directly with Digistore24. If you promote Digistore24 products, you supply your own affiliate link, which we store the same way as any other affiliate link.</li>
             <li><strong className="text-foreground">eBay:</strong> used to find trending products and, if you connect your eBay account, to manage that connection. Receives an authorization token when you connect your account and search queries used to find trending products.</li>
             <li><strong className="text-foreground">TikTok:</strong> we generate AI video scripts and captions for TikTok, but do not currently post automatically or connect to your TikTok account. No data is sent to TikTok.</li>
-            <li><strong className="text-foreground">Meta (Instagram/Facebook):</strong> if you connect an Instagram Business account, we use it to publish AI-generated content on your behalf. Facebook posting is currently a manual copy-and-paste workflow, and we do not access your Facebook account or send it any data.</li>
+            <li><strong className="text-foreground">Meta (Instagram/Facebook):</strong> if you connect an Instagram Business account, we use it to publish AI-generated content on your behalf. If you connect a Facebook Page, we keep a Page access token on our servers (never sent to your browser) and use it to post to that Page; you can disconnect it at any time.</li>
             <li><strong className="text-foreground">LinkedIn:</strong> if you connect your LinkedIn account, we use it to publish AI-generated content on your behalf.</li>
           </ul>
         </section>
