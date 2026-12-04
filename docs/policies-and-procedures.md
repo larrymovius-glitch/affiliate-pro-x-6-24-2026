@@ -96,6 +96,17 @@ permission all come back as Ask the vendor, with a question drafted by
 `draftVendorQuestion` for the owner to send from their own email. The app never
 sends it. Tests: `tests/safepost-ask-vendor.test.mjs`.
 
+Example: My Business Mode (`api/_lib/businessPosts.js`, used by
+`src/pages/MyBusiness.jsx`), posts for the member's own business. Every fact
+the owner saves gets three answers: OK; Not allowed (health cures,
+guarantees, money promises, the reader's personal traits); or Needs proof
+("best", "#1", "certified"), kept only after the owner says they can prove
+it. A post may state only those saved facts, word for word
+(`businessBodyProblem`); a draft that fails is replaced with plain wording.
+APX does not post these: the owner copies the post and shares it. The public
+SafePost page's "Try to break it" runs the real `bodyProblem` check in the
+browser. Tests: `tests/business-posts.test.mjs`.
+
 ## 5. Least privilege for credentials
 
 Each automated component gets the narrowest credential that lets it do its job

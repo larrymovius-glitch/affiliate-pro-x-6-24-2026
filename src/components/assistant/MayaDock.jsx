@@ -6,6 +6,8 @@ import { base44 } from "@/api/base44Client";
 import { useAssistantSession } from "@/lib/AssistantSessionProvider";
 import { ReplyMarkdown } from "@/components/dashboard/VoiceAtlas";
 import { cn } from "@/lib/utils";
+import { ListenButton, ReadAloudControl } from "@/components/ReadAloud";
+import { loadReadAloud, speak } from "@/lib/readAloud";
 
 const MAYA_DEFAULT = "https://media.base44.com/images/public/6a2a72a46235784f879b968c/c0640056e_generated_image.png";
 
@@ -35,6 +37,7 @@ const PAGE_NAMES = {
   "/payouts": "Payouts",
   "/autopilot": "AutoPilot Studio",
   "/ad-studio": "Ad Builder",
+  "/my-business": "My Business",
   "/ad-tracker": "Ad Tracker",
   "/social": "Social Connect",
   "/networks": "Networks",
@@ -122,6 +125,8 @@ export default function MayaDock() {
         readAssistantText(updated?.messages || updated?.data?.messages || [], baseline) ||
         "I'm still working on that one -- try asking again.";
       setMessages((prev) => [...prev, { role: "assistant", text: replyText }]);
+      // Read aloud is the person's choice (speaker button in the header).
+      if (loadReadAloud().on) speak(replyText);
     } catch (err) {
       console.error("Maya dock send failed:", err);
       if (mountedRef.current) {
@@ -188,6 +193,7 @@ export default function MayaDock() {
             {pageName ? `Here with you on ${pageName}` : "Here to help"}
           </p>
         </div>
+        <ReadAloudControl />
         <button
           onClick={() => setMode(expanded ? "compact" : "expanded")}
           aria-label={expanded ? "Shrink Maya's window" : "Expand Maya's window"}
@@ -223,7 +229,12 @@ export default function MayaDock() {
                 m.role === "user" ? "bg-white/15 text-white" : "bg-white/[0.07] text-pink-50"
               )}
             >
-              {m.role === "assistant" ? <ReplyMarkdown text={m.text} /> : m.text}
+              {m.role === "assistant" ? (
+                <>
+                  <ReplyMarkdown text={m.text} />
+                  <ListenButton text={m.text} compact className="mt-1 text-pink-200/70 hover:text-pink-100" />
+                </>
+              ) : m.text}
             </div>
           </div>
         ))}

@@ -1,8 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ShieldCheck, FileCheck2, CalendarCheck, HeartHandshake, XCircle } from "lucide-react";
+import { ShieldCheck, FileCheck2, CalendarCheck, HeartHandshake, XCircle, Store } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
 import Starfield from "@/components/safepost/Starfield";
+import BlockedPostDemo from "@/components/safepost/BlockedPostDemo";
+import { ListenButton } from "@/components/ReadAloud";
 
 // Public page explaining SafePost: how APX turns a vendor's approved material
 // into posts. Every line here must stay true of the live app -- what posts
@@ -48,13 +50,21 @@ export default function SafePost() {
   return (
     <div className="dark relative min-h-screen bg-[#01020A] text-foreground">
       <Starfield />
-      <div className="relative mx-auto max-w-4xl px-5 py-12 sm:py-16" style={{ zIndex: 1 }}>
+      <div data-safepost-page className="relative mx-auto max-w-4xl px-5 py-12 sm:py-16" style={{ zIndex: 1 }}>
         <BrandLogo className="mx-auto mb-6 w-24 h-16" />
         <p className="text-center text-xs font-extrabold uppercase tracking-[0.35em] text-primary">SafePost by Affiliate Pro X</p>
         <h1 className="mt-3 text-center font-display text-4xl sm:text-5xl font-bold tracking-tight text-white" style={{ textShadow: "0 2px 24px rgba(120,160,255,0.35)" }}>Post safe. Post true.</h1>
         <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-slate-300 leading-relaxed">
           Turn a vendor's approved material into posts that stay inside their rules, with a check before anything goes live.
         </p>
+
+        <div className="mt-4 flex justify-center">
+          <ListenButton
+            label="Listen to this page"
+            className="text-slate-200"
+            text={() => /** @type {HTMLElement | null} */ (document.querySelector("[data-safepost-page]"))?.innerText || ""}
+          />
+        </div>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link to="/register" className="rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground hover:opacity-90">
@@ -76,7 +86,19 @@ export default function SafePost() {
           ))}
         </div>
 
-        <div className="sp-float-a mt-10 rounded-2xl p-6" style={glass}>
+        <BlockedPostDemo glass={glass} />
+
+        <div className="sp-float-b mt-6 rounded-2xl p-6" style={glass}>
+          <div className="flex items-center gap-3">
+            <Store className="h-6 w-6 text-primary" />
+            <h2 className="text-xl font-bold">Selling your own business instead?</h2>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            My Business Mode is for a bakery, a lawn service, a coach: anyone selling their own thing. Write down what you sell once. The AI may only use those exact sentences, and cures, guarantees and money promises are refused. Words like "best" or "certified" stay only if you say you can prove them. You copy the finished post and share it yourself.
+          </p>
+        </div>
+
+        <div className="sp-float-a mt-6 rounded-2xl p-6" style={glass}>
           <h2 className="text-xl font-bold">What we are not selling</h2>
           <ul className="mt-4 space-y-3">
             {notSelling.map((line) => (

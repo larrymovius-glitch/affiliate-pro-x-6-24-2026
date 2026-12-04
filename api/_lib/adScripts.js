@@ -210,7 +210,7 @@ export async function composeAdScript({ product, user, supplement = false, openi
     return { outcome: "escalate", reason: `The approved copy for "${product?.name}" has no recorded source. Say where it came from before it's used.` };
   }
 
-  const opening = checkOpeningLine(openingLine || openingLineFor(product, user), { supplement });
+  const opening = /** @type {{ ok: boolean, reason?: string, line?: string }} */ (checkOpeningLine(openingLine || openingLineFor(product, user), { supplement }));
   if (!opening.ok) {
     return { outcome: "escalate", reason: `${opening.reason} Every ad starts with your own opening line -- tell me what it should say.` };
   }

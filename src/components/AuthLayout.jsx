@@ -57,7 +57,7 @@ export default function AuthLayout({ icon: Icon, title, subtitle, footer = undef
         </div>
 
         <p className="text-center text-xs text-slate-400 mt-5">
-          Free lifetime access for verified veterans
+          Veterans can apply for free access
         </p>
         {footer && (
           <p className="text-center text-sm text-slate-400 mt-2 font-medium">{footer}</p>

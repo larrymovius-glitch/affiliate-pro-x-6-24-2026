@@ -42,7 +42,7 @@ export default function ReferralCard() {
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          You know who else could use this. Share your link — every veteran who joins gets free lifetime access, same as you.
+          You know who else could use this. Share your link — every veteran can apply for free access, same as you did.
         </p>
 
         {isLoading ? (

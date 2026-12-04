@@ -38,6 +38,7 @@ import TermsOfService from '@/pages/TermsOfService';
 import Admin from '@/pages/Admin';
 import Pricing from '@/pages/Pricing';
 import AdBuilder from '@/pages/AdBuilder';
+import MyBusiness from '@/pages/MyBusiness';
 import PaymentSuccess from '@/pages/PaymentSuccess';
 import AdTracker from '@/pages/AdTracker';
 import PreviewDashboard from '@/components/preview/PreviewDashboard';
@@ -112,6 +113,7 @@ const AuthenticatedApp = () => {
           <Route path="/admin" element={<Admin />} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/ad-studio" element={<AdBuilder inApp />} />
+          <Route path="/my-business" element={<MyBusiness />} />
         </Route>
       </Route>
 

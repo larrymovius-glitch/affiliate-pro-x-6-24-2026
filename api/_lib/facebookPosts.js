@@ -10,9 +10,20 @@
 // Held products are counted and shown on the Social page, never guessed at.
 
 import { normalizeSentence, splitSentences, SUPPLEMENT_CLAIM, usableSentences } from "./adScripts.js";
-import { isEbayProduct } from "./autoProductImages.js";
 import { FDA_DISCLAIMER, productFlags, vendorCreativeCheck } from "./platformRules.js";
-import { shareUrlFor } from "./tracking.js";
+import { detectNetwork, shareUrlFor } from "./tracking.js";
+
+// Same test as autoProductImages.isEbayProduct, kept here so this file has no
+// Node-only imports: the public SafePost page runs these checks in the browser.
+function isEbayProduct(p) {
+  let host = "";
+  try {
+    host = new URL(String(p?.url || "")).hostname;
+  } catch {
+    host = "";
+  }
+  return detectNetwork(host, String(p?.category || "").split("_")[0]) === "ebay";
+}
 
 export const GRAPH_VERSION = "v23.0";
 export const GRAPH = `https://graph.facebook.com/${GRAPH_VERSION}`;
@@ -53,7 +64,7 @@ export function facebookEligibility(product, link) {
   if (!product || product.is_active === false) return { status: "skip", reason: "Product is switched off." };
   if (!link || link.is_active === false || !link.short_code) return { status: "skip", reason: "No active tracked link." };
 
-  const creative = vendorCreativeCheck(product);
+  const creative = /** @type {{ ok: boolean, escalate?: boolean, reason?: string }} */ (vendorCreativeCheck(product));
   // Shopify's name can't appear in social posts without its written OK.
   if (!creative.ok && creative.escalate) return { status: "hold", reason: creative.reason };
   if (!product.creative_rule) {
