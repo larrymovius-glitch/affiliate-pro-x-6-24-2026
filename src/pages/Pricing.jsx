@@ -19,11 +19,9 @@ const veteranPlan = {
   period: " after approval",
   description: "For certified disabled & homeless veterans",
   features: [
-    "All premium features included",
+    "Everything in the paid plans, video ads included",
     "No credit card required",
-    "Priority onboarding",
-    "Dedicated support channel",
-    "Mission: Your success"
+    "A person reviews each application"
   ]
 };
 
@@ -73,10 +71,10 @@ export default function Pricing() {
         {/* Header */}
         <div className="text-center space-y-4">
           <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tight">
-            Simple Pricing, Real Impact
+            Simple, honest pricing
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Every feature you need to succeed. Veterans can apply for free access.
+            All three plans include the same tools; only how you pay changes. Veterans can apply for free access.
           </p>
           <Badge variant="outline" className="text-sm px-4 py-2 bg-primary/10 text-primary border-primary/20">
             <Heart className="w-4 h-4 mr-2" />
