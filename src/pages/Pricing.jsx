@@ -25,7 +25,11 @@ const veteranPlan = {
   ]
 };
 
-export default function Pricing() {
+// Dark floating glass, the same look as the SafePost page: the night sky
+// shows softly through each box. Used when /plans draws the starfield.
+const GLASS = "border-white/15 bg-[rgba(8,12,30,0.72)] backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_24px_60px_rgba(0,0,0,0.5)]";
+
+export default function Pricing({ glass = false }) {
   const [veteranRequestStatus, setVeteranRequestStatus] = useState("");
   const [verificationDocument, setVerificationDocument] = useState(null);
   const { user } = useAuth();
@@ -66,11 +70,14 @@ export default function Pricing() {
   const anyCheckoutPending = checkoutMutation.isPending || paypalCheckoutMutation.isPending;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 py-12 px-4">
+    <div className={glass ? "py-10 px-4" : "min-h-screen bg-gradient-to-b from-background to-muted/20 py-12 px-4"}>
       <div className="max-w-6xl mx-auto space-y-12">
         {/* Header */}
         <div className="text-center space-y-4">
-          <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tight">
+          <h1
+            className={`text-4xl md:text-5xl font-display font-bold tracking-tight ${glass ? "text-white" : ""}`}
+            style={glass ? { textShadow: "0 2px 24px rgba(120,160,255,0.35)" } : undefined}
+          >
             Simple, honest pricing
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -83,7 +90,7 @@ export default function Pricing() {
         </div>
 
         {/* Veteran Plan */}
-        <Card className="border-emerald-500/30 bg-emerald-500/5">
+        <Card className={glass ? `${GLASS} sp-float-a ring-1 ring-emerald-400/30` : "border-emerald-500/30 bg-emerald-500/5"}>
           <CardHeader>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
@@ -146,7 +153,7 @@ export default function Pricing() {
         {/* Paid Plans */}
         <div className="grid md:grid-cols-3 gap-6">
           {plans.map((plan) => (
-            <Card key={plan.id} className={`relative ${plan.popular ? 'border-primary shadow-lg scale-105' : ''}`}>
+            <Card key={plan.id} className={`relative ${glass ? GLASS : ''} ${plan.popular ? 'border-primary shadow-lg scale-105' + (glass ? ' ring-1 ring-primary/60' : '') : (glass ? (plan.id === 'monthly' ? 'sp-float-a' : 'sp-float-b') : '')}`}>
               {plan.popular && (
                 <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary">
                   <Star className="w-3 h-3 mr-1" /> Most Popular
@@ -202,7 +209,7 @@ export default function Pricing() {
             planType "test_subscription" for non-admins in
             api/createStripeCheckout.js and api/createPaypalOrder.js. */}
         {isAdmin && (
-          <Card className="border-amber-500/40 bg-amber-500/5">
+          <Card className={glass ? `${GLASS} ring-1 ring-amber-400/40` : "border-amber-500/40 bg-amber-500/5"}>
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
@@ -241,7 +248,7 @@ export default function Pricing() {
         )}
 
         {/* Trust Badges */}
-        <div className="text-center pt-8 border-t">
+        <div className={`text-center pt-8 border-t ${glass ? "border-white/10" : ""}`}>
           <p className="text-sm text-muted-foreground mb-4">
             {STRIPE_PAUSED ? `Secure payments powered by PayPal. ${STRIPE_PAUSED_MESSAGE}` : "Secure payments powered by Stripe & PayPal"}
           </p>
