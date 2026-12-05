@@ -53,6 +53,20 @@ export async function deleteAccountCompletely({ D, admin, userId, email }) {
   const rows = await Promise.all(OWNED.map((name) => D[name].filter({ created_by_id: userId })));
   await Promise.all(OWNED.flatMap((name, i) => rows[i].map((r) => D[name].delete(r.id))));
 
+  // Veteran verification files live in private storage, which the login's
+  // cascade doesn't reach (it removes only the database rows that point at
+  // them). The Privacy Policy promises they go with the account, so remove
+  // them here, before the rows that name them disappear. A failure stops the
+  // deletion rather than leave a document behind.
+  const { data: docs, error: docsError } = await admin
+    .from("veteran_verification_documents").select("storage_path").eq("user_id", userId);
+  if (docsError) throw docsError;
+  const docPaths = (docs || []).map((d) => d.storage_path).filter(Boolean);
+  if (docPaths.length) {
+    const { error: removeError } = await admin.storage.from("veteran-verification").remove(docPaths);
+    if (removeError) throw removeError;
+  }
+
   const payments = await D.Payment.filter({ user_id: userId });
   await Promise.all(payments.map((p) => D.Payment.update(p.id, { payer_email: email })));
 

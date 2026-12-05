@@ -48,9 +48,15 @@ function fakeDb(profile) {
 test("deleting an account removes its data and its login, so the email can sign up again", async () => {
   const D = fakeDb({ id: "u1", email: "a@test.com" });
   const removedLogins = [];
-  const admin = { auth: { admin: { deleteUser: async (id) => { removedLogins.push(id); return { error: null }; } } } };
+  const removedFiles = [];
+  const admin = {
+    auth: { admin: { deleteUser: async (id) => { removedLogins.push(id); return { error: null }; } } },
+    from: () => ({ select: () => ({ eq: async (_col, id) => ({ data: id === "u1" ? [{ storage_path: "u1/dd214.pdf" }, { storage_path: null }] : [], error: null }) }) }),
+    storage: { from: (bucket) => ({ remove: async (paths) => { removedFiles.push({ bucket, paths }); return { error: null }; } }) },
+  };
   await deleteAccountCompletely({ D, admin, userId: "u1", email: "a@test.com" });
   assert.deepEqual(removedLogins, ["u1"]);
+  assert.deepEqual(removedFiles, [{ bucket: "veteran-verification", paths: ["u1/dd214.pdf"] }], "veteran documents leave with the account");
   assert.ok(D.deleted.includes("AffiliateLink-1") && D.deleted.includes("Product-1"));
   assert.deepEqual(D.stamped, [{ id: "pay-1", payer_email: "a@test.com" }], "payments are kept, marked with who paid");
 });
