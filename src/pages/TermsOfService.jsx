@@ -9,7 +9,7 @@ export default function TermsOfService() {
       </Link>
 
       <h1 className="text-3xl font-bold font-heading mb-2">Terms of Service</h1>
-      <p className="text-muted-foreground text-sm mb-8">Last updated: June 23, 2026</p>
+      <p className="text-muted-foreground text-sm mb-8">Last updated: December 5, 2026</p>
 
       <div className="space-y-8 text-sm leading-relaxed">
 
@@ -108,7 +108,7 @@ export default function TermsOfService() {
           </p>
           <p className="mt-2 text-muted-foreground">
             <strong className="text-foreground">Affiliate Pro X</strong><br />
-            Email: <a href="mailto:support@affiliateprox.com" className="text-primary underline">support@affiliateprox.com</a>
+            Email: <a href="mailto:larrymovius@amhere4utoday.com" className="text-primary underline">larrymovius@amhere4utoday.com</a>
           </p>
         </section>
 

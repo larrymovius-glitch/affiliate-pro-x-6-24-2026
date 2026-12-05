@@ -153,7 +153,7 @@ export default function PrivacyPolicy() {
           </p>
           <p className="mt-2 text-muted-foreground">
             <strong className="text-foreground">Affiliate Pro X</strong><br />
-            Email: <a href="mailto:support@affiliateprox.com" className="text-primary underline">support@affiliateprox.com</a>
+            Email: <a href="mailto:larrymovius@amhere4utoday.com" className="text-primary underline">larrymovius@amhere4utoday.com</a>
           </p>
         </section>
 
